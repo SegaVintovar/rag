@@ -1,5 +1,6 @@
 from pydantic import BaseModel, Field, model_validator
 import uuid
+from pathlib import Path
 
 
 class Chunk(BaseModel):
@@ -9,7 +10,7 @@ class MinimalSource(BaseModel):
     """
     MinimalSource model represents a single source of information
     """
-    file_path: str
+    file_path: Path
     first_character_index: int
     last_character_index: int
     data_str: str
