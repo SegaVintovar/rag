@@ -40,7 +40,7 @@ if not os.path.isdir(corpus_folder):
 # except FileNotFoundError as e:
 #     print(str(e), file=sys.stderr)
 #     exit(1)
-md_files = []
+md_files = []   
 py_files = []
 for folder, _, fls in os.walk(corpus_folder):
     for file in fls:
