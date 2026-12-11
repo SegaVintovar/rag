@@ -38,7 +38,7 @@ index it
             print(tfidf_df)
         -- BM25
             For BM25, let's use a library called bm25s.
-            Though there are a handful of libraries for calculating BM25,
+            Though there are handful of libraries for calculating BM25,
             I found this to be lightweight and sufficient
             to illustrate our example.
             We will have to install bm25s using pip:
