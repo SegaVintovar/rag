@@ -13,11 +13,6 @@ class DataType(Enum):
     PY = "py"
 
 
-class Chunk(BaseModel):
-    data_str: str
-    first_character_index: int | None = None
-    last_character_index: int | None = None
-
 
 class MinimalSource(BaseModel):
     """
@@ -26,16 +21,19 @@ class MinimalSource(BaseModel):
     ###
     # Tell pydantic to accept classes it doesn't know,
     # it will only check isinstance() instead of building a schema
-    model_config = ConfigDict(arbitrary_types_allowed=True)
+    # model_config = ConfigDict(arbitrary_types_allowed=True)
     ###
     file_path: str
-    first_character_index: int | None = 0
-    last_character_index: int | None = None
+    first_character_index: int
+    last_character_index: int
+    # data_str: str
+    # max_chunk_size: int
+    # chunks: list[Chunk] = []
+    # data_type: DataType
+    # splitter: RecursiveCharacterTextSplitter | CharacterTextSplitter
+
+class Chunk(MinimalSource):
     data_str: str
-    max_chunk_size: int
-    chunks: list[Chunk] = []
-    data_type: DataType
-    splitter: RecursiveCharacterTextSplitter | CharacterTextSplitter
 
     @model_validator(mode='after')
     def chunk_or_not_to_chunk(self) -> None:
@@ -60,6 +58,11 @@ class MinimalSource(BaseModel):
                 ))
         return self
 
+    def to_source(self) -> MinimalSource:
+        return MinimalSource(
+            self.file_path,
+            self.first_character_index,
+            self.last_character_index)
 
 #  represent an unanswered question
 class UnansweredQuestion(BaseModel):
