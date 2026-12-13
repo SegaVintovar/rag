@@ -7,6 +7,9 @@ install:
 run:
 	uv run python -m src
 
+index:
+	uv run python -m src index
+
 debug:
 	pdb
 

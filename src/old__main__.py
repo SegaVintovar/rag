@@ -43,26 +43,21 @@ if not os.path.isdir(corpus_folder):
 # except FileNotFoundError as e:
 #     print(str(e), file=sys.stderr)
 #     exit(1)
-md_files = []   
+md_files = []
 py_files = []
 
 import chardet
 from pathlib import Path
 
+# parent = Path
 
-def detect_encoding(file_path: str):
-    with open(file_path, mode='rb') as file:
-        detector = chardet.UniversalDetector()
-        for line in file:
-            detector.feed(line)
-            if detector.done:
-                break
-        detector.close()
-    return detector.result['encoding']
+
+
 
 
 for folder, _, fls in os.walk(corpus_folder):
     for file in fls:
+        os.path.join(str(Path(folder)))
         file_path = str(Path(folder)) + "/" + file
         encoding = detect_encoding(file_path)
         if file.endswith(".md"):

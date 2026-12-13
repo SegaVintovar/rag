@@ -13,10 +13,9 @@ class DataType(Enum):
     PY = "py"
 
 
-
 class MinimalSource(BaseModel):
     """
-    MinimalSource model represents a single source of information
+    MinimalSource model represents a single source of information.
     """
     ###
     # Tell pydantic to accept classes it doesn't know,
@@ -32,10 +31,16 @@ class MinimalSource(BaseModel):
     # data_type: DataType
     # splitter: RecursiveCharacterTextSplitter | CharacterTextSplitter
 
+
 class Chunk(MinimalSource):
     data_str: str
 
     @model_validator(mode='after')
+    def validator(self) -> None:
+        if len(self.data_str) != (
+         self.last_character_index - self.first_character_index):
+            raise ValueError("Data doesn`t match first and last char indexes")
+
     def chunk_or_not_to_chunk(self) -> None:
         if len(self.data_str) > self.max_chunk_size:
             # chunk it

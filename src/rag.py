@@ -6,6 +6,7 @@ from .datamodels.datamodels import MinimalSource, \
 import fire
 # from pydantic import BaseModel
 import ast
+from langchain_text_splitters import CharacterTextSplitter, RecursiveCharacterTextSplitter
 
 
 class Chunk(MinimalSource):
@@ -17,7 +18,7 @@ class ChunkingStrategy():
     Cause I need to chunk .py and .md,
     they need two different strategies
     """
-    ...
+    pass
 
 
 class MdChunckingStrategy(ChunkingStrategy):
