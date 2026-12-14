@@ -3,9 +3,13 @@ from tqdm import tqdm
 import os
 import chardet
 from .datamodels.datamodels import MinimalSource, DataType
-from .pathes import DATA_DIR
+# from .pathes import DATA_DIR
 import sys
 from .source_file import SourceFile
+import Stemmer
+import bm25s
+from .chunk import Chunk
+import json
 
 
 class Indexer():
@@ -16,25 +20,81 @@ class Indexer():
         self.raw_dir: Path = raw_dir
         self.processed_dir: Path = processed_dir
         self.files: list[SourceFile] = []
+        self.retriever: bm25s.BM25 = bm25s.BM25()
 
     def build(self) -> None:
         files = self._collect_files()
         print("Found ", len(files), "files")
         # init SourceFilezzz
-        for f in tqdm(files, desc="Precessing found files"):
-            self.files.append(
-                SourceFile(
+        self._init_src_flz(files=files)
+
+        # collect all chunks in one place
+        all_chunks = [
+            chunk for fle in self.files for chunk in fle.chunks
+            ]
+        print("All chunks", len(all_chunks))
+
+        tokens = []
+        chunks_to_keep: list[Chunk] = []
+        for chunk in tqdm(all_chunks, desc="Tokenizing chunks", unit="chunk"):
+            tkns = self.tokenize(chunk=chunk)
+            # print(tkns)
+            # if chunk had any data
+            if len(tkns) > 0:
+                tokens.extend(tkns)
+                chunks_to_keep.append(chunk)
+        print("All chunks are tokenized")
+
+        self.retriever.index(tokens, leave_progress=True)
+        print("All tokens are indexed")
+        # prepare folder
+        self.processed_dir.mkdir(parents=True, exist_ok=True)
+        self.retriever.save(self.processed_dir / "bm25_index")
+
+        print("BM25 index was saved here: ",
+              str(self.processed_dir / "bm25_index"))
+        output = [
+            c.to_source().model_dump(mode="json") for c in chunks_to_keep
+            ]
+        with open(self.processed_dir / "chunks_indexes.json", "w") as f:
+            json.dump(output, f, indent=4)
+        print("Chunk indexes were stored here: ",
+              str(self.processed_dir / "chunks_indexes.json"))
+
+    def retrieve(self) -> None:
+        ...
+
+    def tokenize(
+            self, chunk: Chunk | None = None, text: str = ""
+            ) -> list[str]:
+        if not text and chunk:
+            stemmer = None
+            if str(chunk.file_path).endswith(".md"):
+                stemmer = Stemmer.Stemmer("english")
+            return bm25s.tokenize(
+                [chunk.data_str],
+                stopwords="en",
+                stemmer=stemmer,
+                show_progress=False,
+                return_ids=False)
+        else:
+            stemmer = Stemmer.Stemmer("english")
+            return bm25s.tokenize(
+                [text],
+                stopwords="en",
+                stemmer=stemmer,
+                show_progress=False,
+                return_ids=False)
+
+    def _init_src_flz(self, files: list[Path]) -> None:
+        for f in tqdm(files, desc="Processing found files", unit="file"):
+            file = SourceFile(
                     path=f[0],
                     encoding=f[1],
                     dtype=f[2],
-                    chunk_size=self.max_chunk_size,
-                    
+                    chunk_size=self.max_chunk_size
                 )
-            )
-        ...
-
-    def save_n_export(self) -> None:
-        ...
+            self.files.append(file)
 
     def _collect_files(self) -> list[tuple[Path, str, DataType]]:
         """
