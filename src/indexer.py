@@ -15,19 +15,20 @@ class Indexer():
         self.max_chunk_size = max_chunk_size
         self.raw_dir: Path = raw_dir
         self.processed_dir: Path = processed_dir
-        self.files: list[SourceFile]
+        self.files: list[SourceFile] = []
 
     def build(self) -> None:
         files = self._collect_files()
         print("Found ", len(files), "files")
         # init SourceFilezzz
-        for f in files:
+        for f in tqdm(files, desc="Precessing found files"):
             self.files.append(
                 SourceFile(
                     path=f[0],
                     encoding=f[1],
                     dtype=f[2],
-                    chunk_size=self.max_chunk_size
+                    chunk_size=self.max_chunk_size,
+                    
                 )
             )
         ...
@@ -50,7 +51,7 @@ class Indexer():
             for file in fls:
                 # os.path.join(str(Path(folder)))
                 file_path = Path(folder) / file
-                encoding = self._detect_encoding(file_path)
+                encoding = Indexer._detect_encoding(file_path)
                 if file.endswith(".md"):
                     md_files.append((file_path, encoding, DataType.MD))
                 elif file.endswith(".py"):

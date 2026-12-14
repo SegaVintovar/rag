@@ -6,7 +6,7 @@ from langchain_community.document_loaders import TextLoader
 from langchain_text_splitters import CharacterTextSplitter, \
                                         RecursiveCharacterTextSplitter
 from langchain_community.embeddings import HuggingFaceEmbeddings
-
+from pathlib import Path
 
 class DataType(Enum):
     MD = "md"
@@ -22,7 +22,7 @@ class MinimalSource(BaseModel):
     # it will only check isinstance() instead of building a schema
     # model_config = ConfigDict(arbitrary_types_allowed=True)
     ###
-    file_path: str
+    file_path: Path
     first_character_index: int
     last_character_index: int
     # data_str: str
@@ -32,42 +32,42 @@ class MinimalSource(BaseModel):
     # splitter: RecursiveCharacterTextSplitter | CharacterTextSplitter
 
 
-class Chunk(MinimalSource):
-    data_str: str
+# class Chunk(MinimalSource):
+#     data_str: str
 
-    @model_validator(mode='after')
-    def validator(self) -> None:
-        if len(self.data_str) != (
-         self.last_character_index - self.first_character_index):
-            raise ValueError("Data doesn`t match first and last char indexes")
+#     @model_validator(mode='after')
+#     def validator(self) -> None:
+#         if len(self.data_str) != (
+#          self.last_character_index - self.first_character_index):
+#             raise ValueError("Data doesn`t match first and last char indexes")
 
-    def chunk_or_not_to_chunk(self) -> None:
-        if len(self.data_str) > self.max_chunk_size:
-            # chunk it
-            # print(f"{self.file_path} has to be splitted")
-            splits = self.splitter.split_text(self.data_str)
-            for ch in splits:
-                fci = self.data_str.index(ch)               #  first char ids
-                lci = self.data_str.index(ch[-10:]) + 10     #  last char ids
-                self.chunks.append(Chunk(
-                    data_str=ch,
-                    first_character_index=fci,
-                    last_character_index=lci
-                ))
-        else:
-            # print(f"{self.file_path} been added to the list of chunks")
-            self.chunks.append(Chunk(
-                data_str=self.data_str,
-                first_character_index=0,
-                last_character_index=len(self.data_str)
-                ))
-        return self
+#     def chunk_or_not_to_chunk(self) -> None:
+#         if len(self.data_str) > self.max_chunk_size:
+#             # chunk it
+#             # print(f"{self.file_path} has to be splitted")
+#             splits = self.splitter.split_text(self.data_str)
+#             for ch in splits:
+#                 fci = self.data_str.index(ch)               #  first char ids
+#                 lci = self.data_str.index(ch[-10:]) + 10     #  last char ids
+#                 self.chunks.append(Chunk(
+#                     data_str=ch,
+#                     first_character_index=fci,
+#                     last_character_index=lci
+#                 ))
+#         else:
+#             # print(f"{self.file_path} been added to the list of chunks")
+#             self.chunks.append(Chunk(
+#                 data_str=self.data_str,
+#                 first_character_index=0,
+#                 last_character_index=len(self.data_str)
+#                 ))
+#         return self
 
-    def to_source(self) -> MinimalSource:
-        return MinimalSource(
-            self.file_path,
-            self.first_character_index,
-            self.last_character_index)
+#     def to_source(self) -> MinimalSource:
+#         return MinimalSource(
+#             self.file_path,
+#             self.first_character_index,
+#             self.last_character_index)
 
 #  represent an unanswered question
 class UnansweredQuestion(BaseModel):

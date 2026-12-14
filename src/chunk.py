@@ -1,8 +1,13 @@
 from .datamodels.datamodels import MinimalSource
 from pydantic import model_validator
-
+from pathlib import Path
+import bm25s
+import Stemmer
 
 class Chunk(MinimalSource):
+    # path: Path
+    # first_character_index: int
+    # last_character_index: int
     data_str: str
 
     @model_validator(mode='after')
@@ -11,6 +16,11 @@ class Chunk(MinimalSource):
          self.last_character_index - self.first_character_index):
             raise ValueError("Data doesn`t match first and last char indexes")
         # index it? lexical - BM25 or TF-IDF and semantical - Vector embedding
+        # stemmer = Stemmer.Stemmer("english")
+        return self
+
+    def index_me(self, stemmer: Stemmer) -> None:
+        ...
 
     # def chunk_or_not_to_chunk(self) -> None:
     #     if len(self.data_str) > self.max_chunk_size:
