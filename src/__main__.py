@@ -2,6 +2,7 @@
 
 import sys
 from .indexer import Indexer
+from .retriever import Retriever
 import fire
 from .pathes import PROJECT_DIR, DATA_DIR
 from bm25s import Results
@@ -17,8 +18,8 @@ PROCESSED_DIR = DATA_DIR / "processed"
 
 class RagCli():
     """Each public method of this class becomes a CLI command."""
-    def __init__(self) -> None:
-        self.indexer: Indexer | None = None
+    # def __init__(self) -> None:
+    #     self.indexer: Indexer | None = None
 
     def index(self, max_chunk_size: int = DEFAULT_MAX_CHUNK_SIZE,
               raw_dir: str = RAW_DIR,
@@ -26,8 +27,8 @@ class RagCli():
         """Ingest raw_dir and build the index under processed_dir."""
         if not 1 <= max_chunk_size <= 2000:
             raise ValueError("max_chunk_size must be between 1 and 2000")
-        if not self.indexer:
-            self.indexer = Indexer(max_chunk_size, raw_dir, processed_dir)
+        # if not self.indexer:
+        self.indexer = Indexer(max_chunk_size, raw_dir, processed_dir)
         self.indexer.build()
         print(f"Ingestion complete! Indices saved under {processed_dir}/")
 
@@ -36,7 +37,11 @@ class RagCli():
         # check if bm25 index is built
         print(query, "\n", k, "one", "two")
         if not os.path.exists(PROCESSED_DIR / "bm25_index"):
-            print("Error. ")
+            print(
+                "Error. No index found. Run index first,",
+                "so you can do search within it")
+        retriever = Retriever()
+        print(retriever.search(query, k))
         # if not self.indexer:
         # tkns = self.indexer.tokenize(text=query)
         # results = self.indexer.retriever.retrieve(query_tokens=tkns, k=top_k)
@@ -60,8 +65,8 @@ class RagCli():
 
 
 def main() -> None:
-    rag = RagCli()
-    fire.Fire(rag)
+    # rag = RagCli()
+    fire.Fire(RagCli)
     # try:
     #     fire.Fire(RagCli)
     # except Exception as e:

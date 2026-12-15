@@ -23,6 +23,12 @@ class MinimalSource(BaseModel):
     first_character_index: int
     last_character_index: int
 
+    def __str__(self) -> str:
+        return f"{
+            str(self.file_path)} [{
+                self.first_character_index}:{
+                    self.last_character_index}]"
+
 
 #  represent an unanswered question
 class UnansweredQuestion(BaseModel):

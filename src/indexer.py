@@ -10,6 +10,7 @@ import Stemmer
 import bm25s
 from .chunk import Chunk
 import json
+from .tokenizer import tokenization_fn
 
 
 class Indexer():
@@ -37,7 +38,8 @@ class Indexer():
         tokens = []
         chunks_to_keep: list[Chunk] = []
         for chunk in tqdm(all_chunks, desc="Tokenizing chunks", unit="chunk"):
-            tkns = self.tokenize(chunk=chunk)
+            # tkns = self.tokenize(chunk=chunk)
+            tkns = tokenization_fn(chunk)
             # print(tkns)
             # if chunk had any data
             if len(tkns) > 0:
@@ -58,33 +60,34 @@ class Indexer():
             ]
         with open(self.processed_dir / "chunks_indexes.json", "w") as f:
             json.dump(output, f, indent=4)
+            # f.write(str(output))
         print("Chunk indexes were stored here: ",
               str(self.processed_dir / "chunks_indexes.json"))
 
     def retrieve(self) -> None:
         ...
 
-    def tokenize(
-            self, chunk: Chunk | None = None, text: str = ""
-            ) -> list[str]:
-        if not text and chunk:
-            stemmer = None
-            if str(chunk.file_path).endswith(".md"):
-                stemmer = Stemmer.Stemmer("english")
-            return bm25s.tokenize(
-                [chunk.data_str],
-                stopwords="en",
-                stemmer=stemmer,
-                show_progress=False,
-                return_ids=False)
-        else:
-            stemmer = Stemmer.Stemmer("english")
-            return bm25s.tokenize(
-                [text],
-                stopwords="en",
-                stemmer=stemmer,
-                show_progress=False,
-                return_ids=False)
+    # def tokenize(
+    #         self, chunk: Chunk | None = None, text: str = ""
+    #         ) -> list[str]:
+    #     if not text and chunk:
+    #         stemmer = None
+    #         if str(chunk.file_path).endswith(".md"):
+    #             stemmer = Stemmer.Stemmer("english")
+    #         return bm25s.tokenize(
+    #             [chunk.data_str],
+    #             stopwords="en",
+    #             stemmer=stemmer,
+    #             show_progress=False,
+    #             return_ids=False)
+    #     else:
+    #         stemmer = Stemmer.Stemmer("english")
+    #         return bm25s.tokenize(
+    #             [text],
+    #             stopwords="en",
+    #             stemmer=stemmer,
+    #             show_progress=False,
+    #             return_ids=False)
 
     def _init_src_flz(self, files: list[Path]) -> None:
         for f in tqdm(files, desc="Processing found files", unit="file"):
