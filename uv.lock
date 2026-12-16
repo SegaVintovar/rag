@@ -883,6 +883,7 @@ dependencies = [
     { name = "pystemmer" },
     { name = "sentence-transformers" },
     { name = "torch" },
+    { name = "transformers" },
 ]
 
 [package.metadata]
@@ -896,6 +897,7 @@ requires-dist = [
     { name = "pystemmer" },
     { name = "sentence-transformers", specifier = ">=6.1.0" },
     { name = "torch", index = "https://download.pytorch.org/whl/cpu" },
+    { name = "transformers", specifier = ">=5.27.0" },
 ]
 
 [[package]]

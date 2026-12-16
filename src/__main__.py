@@ -18,8 +18,6 @@ PROCESSED_DIR = DATA_DIR / "processed"
 
 class RagCli():
     """Each public method of this class becomes a CLI command."""
-    # def __init__(self) -> None:
-    #     self.indexer: Indexer | None = None
 
     def index(self, max_chunk_size: int = DEFAULT_MAX_CHUNK_SIZE,
               raw_dir: str = RAW_DIR,
@@ -32,32 +30,29 @@ class RagCli():
         self.indexer.build()
         print(f"Ingestion complete! Indices saved under {processed_dir}/")
 
-    def search(self, query: str, k: int, scores: bool = False):
+    def search(self, query: str, k: int, scores: bool = False) -> None:
         # tokenize query
         # check if bm25 index is built
-        print(query, "\n", k, "one", "two")
+        # print(query, "\n", k, "one", "two")
         if not os.path.exists(PROCESSED_DIR / "bm25_index"):
             print(
                 "Error. No index found. Run index first,",
                 "so you can do search within it")
+        # query should become UnansweredQuestion
         retriever = Retriever()
         print(retriever.search(query, k))
-        # if not self.indexer:
-        # tkns = self.indexer.tokenize(text=query)
-        # results = self.indexer.retriever.retrieve(query_tokens=tkns, k=top_k)
-        # print(results)
-
-        # results.documents
-        # results.scores
-
+        # then search should return MinimalSearchResults
         ...
 
     def search_dataset(self, dataset_path, top_k, save_directory):
         # open dataset, upload questions
-
+        # query -> unanswered question -> studentSearchResult
+        # save search results
         ...
 
     def answer(self, student_search_results_path, save_directory):
+        # based on search results
+        # Generator
         ...
 
     def evaluate(self, student_search_results_path, dataset_path):
