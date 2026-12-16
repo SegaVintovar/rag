@@ -16,8 +16,6 @@ class Chunk(MinimalSource):
         if len(self.data_str) != (
          self.last_character_index - self.first_character_index):
             raise ValueError("Data doesn`t match first and last char indexes")
-        # index it? lexical - BM25 or TF-IDF and semantical - Vector embedding
-        # stemmer = Stemmer.Stemmer("english")
         return self
 
     def to_source(self) -> MinimalSource:

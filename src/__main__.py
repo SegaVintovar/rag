@@ -7,7 +7,8 @@ import fire
 from .pathes import PROJECT_DIR, DATA_DIR
 from bm25s import Results
 import os
-
+import json
+from .datamodels.datamodels import RagDataset, MinimalSearchResults, UnansweredQuestion
 
 # Defaults only; every path can be overridden from the command line
 DEFAULT_MAX_CHUNK_SIZE = 2000
@@ -30,29 +31,76 @@ class RagCli():
         self.indexer.build()
         print(f"Ingestion complete! Indices saved under {processed_dir}/")
 
-    def search(self, query: str, k: int, scores: bool = False) -> None:
-        # tokenize query
+    def search(
+            self,
+            query: str,
+            k: int,
+            # scores: bool = False
+            ) -> None:
         # check if bm25 index is built
-        # print(query, "\n", k, "one", "two")
         if not os.path.exists(PROCESSED_DIR / "bm25_index"):
             print(
                 "Error. No index found. Run index first,",
                 "so you can do search within it")
         # query should become UnansweredQuestion
         retriever = Retriever()
-        print(retriever.search(query, k))
-        # then search should return MinimalSearchResults
-        ...
+        question = UnansweredQuestion(question=query)
+        print(retriever.search(question, k))
 
-    def search_dataset(self, dataset_path, top_k, save_directory):
+    def search_dataset(
+            self, dataset_path: str, top_k: int, save_directory: str
+            ) -> None:
         # open dataset, upload questions
         # query -> unanswered question -> studentSearchResult
         # save search results
-        ...
+        # write a StudentSearchResults JSON file
+        # check if bm25 index is built
+        if not os.path.exists(PROCESSED_DIR / "bm25_index"):
+            print(
+                "Error. No index found. Run index first,",
+                "so you can do search within it")
+            sys.exit(1)
+
+        def load_dataset(dataset_path: str) -> list[UnansweredQuestion]:
+            dataset_full_path = PROJECT_DIR / dataset_path
+            try:
+                with open(dataset_full_path, mode="r") as f:
+                    dataset = json.load(f)["rag_questions"]
+            except Exception as e:
+                raise e
+            list_of_questions = []
+            for entry in dataset:
+                list_of_questions.append(UnansweredQuestion(**entry))
+            return RagDataset(rag_questions=list_of_questions)
+
+        try:
+            rag_dataset = load_dataset(dataset_path)
+        except Exception as e:
+            e.add_note(f"Could not download dataset: {dataset_path}")
+            raise e
+        retriever = Retriever()
+        results = retriever.search_batch(rag_dataset, top_k)
+        save_location = PROJECT_DIR / save_directory / "JSONresults.json"
+        try:
+            with open(save_location, "w") as f:
+                json.dump(results.model_dump_json(), f, indent=4)
+        except Exception as e:
+            e.add_note(
+                f"Could not save student search results here: {str(
+                    save_location)}"
+                )
+            raise e
+        else:
+            print(
+                f"Student Search Results were successfully saved here: {str(
+                    save_location)}"
+                )
 
     def answer(self, student_search_results_path, save_directory):
         # based on search results
         # Generator
+        # open search results, pass them into the generator
+        # it should return 
         ...
 
     def evaluate(self, student_search_results_path, dataset_path):
@@ -60,7 +108,6 @@ class RagCli():
 
 
 def main() -> None:
-    # rag = RagCli()
     fire.Fire(RagCli)
     # try:
     #     fire.Fire(RagCli)
